@@ -97,6 +97,19 @@ class LocalTest(unittest.TestCase):
         self.call("housebooks.py", "update", p, ok=False)
         self.assertEqual(len(self.get("transactions")["rows"]), 1)
 
+    def test_category_descriptions_are_optional(self):
+        self.csv.write_text(HEADER + SALE)
+        self.call("housebooks.py", "new", self.csv)
+        cfg = self.get("config")
+        cfg["categories"][0]["description"] = ""
+        cfg["categories"][1].pop("description")
+        (self.book / "config.json").write_text(json.dumps(cfg))
+        output = self.call("scripts/lint.py", "--book", "home")
+        self.assertNotIn("categories without a description", output)
+        cfg["categories"][0]["description"] = "x" * 241
+        (self.book / "config.json").write_text(json.dumps(cfg))
+        self.assertIn("cap 240", self.call("scripts/lint.py", "--book", "home", ok=False))
+
     def test_review_rules(self):
         from scripts.review import convert_review_tags, review_problems
 

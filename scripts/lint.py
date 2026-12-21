@@ -4,7 +4,7 @@
 Usage: python3 scripts/lint.py [--book <name>]      (every book when no book is given)
 
 Problems (exit 1): text over a cap, references to categories or groups that don't exist.
-To tidy (exit 0): categories without a description, untracked accounts without a note, text
+To tidy (exit 0): untracked accounts without a note, text
 naming a feed category the book doesn't use (often stale), notes that repeat the merchant,
 category or statement, Claude's notes still marked "Probably", counterparties that match no rows.
 """
@@ -57,7 +57,6 @@ def lint(book):
             if m: tidy["text naming a feed category the book doesn't use"].append(f"{w}: {m.group(1)!r}")
 
     # tidy
-    tidy["categories without a description"] = sorted(c["name"] for c in cfg.get("categories", []) if not c.get("description"))
     tidy["untracked accounts without a note"] = [a["name"] for a in cfg.get("accounts", []) if a.get("tracked") is False and not a.get("note")]
     by_id = {r["id"]: r for r in rows}
     for rid, o in ov.items():
