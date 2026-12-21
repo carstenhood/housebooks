@@ -1,4 +1,4 @@
-"""HouseBooks Local. Run with --help for commands."""
+"""HouseBooks. Run with --help for commands."""
 
 import argparse
 import csv

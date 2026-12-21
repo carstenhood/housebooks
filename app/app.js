@@ -91,15 +91,16 @@ const undoStack = [], redoStack = [];
 async function load() {
   S.books = hosted ? await hosted.books() : await readJson('/api/books');
   S.books.sort((a, b) => byName(a.name, b.name));
-  const want = S.book || sessionStorage.getItem('book');
+  const want = S.book || (hosted ? hosted.preferredBook() : sessionStorage.getItem('book'));
   S.book = S.books.some(b => b.id === want) ? want : S.books[0]?.id;
-  if (!S.book) throw new Error('Create a book first. See README.md.');
+  if (!S.book) throw new Error(hosted ? 'This account has no book access yet.' : 'Create a book first. See README.md.');
   const { transactions: t, overlay: o, config: c, counterparties } =
     hosted ? await hosted.book(S.book) : await localBook(S.book);
-  sessionStorage.setItem('book', S.book);
+  if (!hosted) sessionStorage.setItem('book', S.book);
   S.txns = t.rows; S.overlay = o; S.config = c;
   if (hosted) savedOverlay = structuredClone(o);
   const book = S.books.find(b => b.id === S.book), label = book.short || book.name || S.book;
+  hosted?.onBook(S.book, label, S.books);
   $('#book').innerHTML = `${esc(label)}<span class="caret">▾</span>`;
   // untracked accounts (tracked: false) are listed for reference only; the feed has no rows for them
   S.feedAccts = c.accounts.filter(a => a.tracked !== false);
@@ -128,7 +129,7 @@ async function load() {
   S.consultants = [...new Set([...(c.consultants || []), ...S.rows.flatMap(r => Object.keys(r.consultations))])];
   S.followUpTags = new Set(c.followUpTags ?? c.tags ?? []);
   normalizeStatusFilter();
-  S.sum.presets = summaryPresets(S.book, c);
+  S.sum.presets = (hosted?.summaryPresets ?? summaryPresets)(S.book, c);
   applyPreset(S.sum.preset); updateQueueBadge();
 }
 async function readJson(url, optional = false) {
@@ -296,6 +297,7 @@ function setStatus(t, err) { const el = $('#status'); el.textContent = t; el.cla
 const defaultOpenYears = () => new Set([today().slice(0, 4)]);
 // Keep only the active tab in browser history. Searches and details stay in memory.
 function writeHash() {
+  if (hosted) return hosted.links.write(S, detail, today().slice(0, 4));
   const view = VIEWS.includes(S.view) ? S.view : DEFAULT_VIEW;
   const hash = '#view=' + view;
   if (location.hash !== hash || location.search) {
@@ -304,9 +306,13 @@ function writeHash() {
 }
 
 function readHash() {
+  S.sum.openYears = defaultOpenYears();
+  if (hosted) {
+    detail = hosted.links.read(S, RANGES, COLS);
+    return;
+  }
   const view = new URLSearchParams(location.hash.slice(1)).get('view');
   S.view = VIEWS.includes(view) ? view : DEFAULT_VIEW;
-  S.sum.openYears = defaultOpenYears();
   writeHash();
 }
 
@@ -1960,11 +1966,13 @@ function renderDetail() {
   $('#detail-content').innerHTML = row ? transactionDetail(row) : counterpartyDetail(group);
   const check = $('[data-private-check]', pane);
   if (check) {
-    fetch('/data/' + [S.book, ...row.checkImage.split('/')].map(encodeURIComponent).join('/'))
-      .then(response => {
-        if (!response.ok) throw new Error('Could not load check image');
-        return response.blob();
-      }).then(image => {
+    const imageRequest = hosted ? hosted.checkImage(S.book, row.checkImage)
+      : fetch('/data/' + [S.book, ...row.checkImage.split('/')].map(encodeURIComponent).join('/'))
+        .then(response => {
+          if (!response.ok) throw new Error('Could not load check image');
+          return response.blob();
+        });
+    imageRequest.then(image => {
       if (!check.isConnected || pane.hidden) return;
       checkImageUrl = URL.createObjectURL(image);
       check.innerHTML = `<a href="${esc(checkImageUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Open full-size check image"><img src="${esc(checkImageUrl)}" alt="Check image"></a>`;
@@ -2247,6 +2255,7 @@ function init() {
   });
   $('#book').addEventListener('click', bookMenu);
   bindProfile();
+  hosted?.bindProfile(() => S.books, () => S.book, closeMenus);
   if (localStorage.getItem('dense') === '1') document.body.classList.add('dense');  // descriptions shown unless hidden explicitly
   applyPrefs();
   // composedPath is captured at dispatch, so a click that re-renders its own menu still counts as inside it

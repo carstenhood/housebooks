@@ -97,6 +97,19 @@ class LocalTest(unittest.TestCase):
         self.call("housebooks.py", "update", p, ok=False)
         self.assertEqual(len(self.get("transactions")["rows"]), 1)
 
+    def test_review_rules(self):
+        from scripts.review import convert_review_tags, review_problems
+
+        row = {"tags": ["Ask Alex", "Unsure", "Keep"], "consultations": {"Alex": "discussed"}}
+        self.assertEqual(convert_review_tags(row), {
+            "tags": ["Ask Alex", "Keep"], "unsure": True, "consultations": {"Alex": "discussed"}
+        })
+        result = convert_review_tags(row, reviewers={"ask alex": "Alex"})
+        self.assertEqual(result["tags"], ["Keep"])
+        self.assertEqual(result["consultations"], {"Alex": "discussed"})
+        self.assertFalse(list(review_problems(result, [], other_reviewers=["Alex"])))
+        self.assertTrue(list(review_problems(result, [])))
+
     def test_template(self):
         from housebooks import starter
 

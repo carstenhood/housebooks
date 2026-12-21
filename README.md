@@ -1,4 +1,4 @@
-# HouseBooks Local
+# HouseBooks
 
 Explore your spending, review transactions and organize a Monarch export on your computer. Run the commands below in this folder with Python 3.9+ on macOS, Linux or WSL. No installer, account or API key is needed for CSV imports.
 

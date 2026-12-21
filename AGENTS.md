@@ -1,4 +1,4 @@
-# HouseBooks Local
+# HouseBooks
 
 Read [README.md](README.md) for setup. A demo is temporary and fictional. For onboarding, confirm the household and source, use the [pull skill](.agents/skills/pull/SKILL.md), then propose changes to the starter structure based on recurring activity and the user's preferences. Show a short preview before applying bookkeeping changes unless already authorized.
 

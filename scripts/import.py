@@ -19,6 +19,8 @@ from review import convert_review_tags
 from counterparties import Counterparties, read_directory
 
 ap = books.add_arg(argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter))
+ap.add_argument("--preserve-feed-labels", action="store_true",
+                help="Keep unfamiliar source categories for books that review them after import.")
 ap.add_argument("--batch-out", help="write IDs of newly imported rows for pull coverage")
 ap.add_argument("files", nargs="*", help="feed CSVs or API snapshots; default: newest CSV under config.inputs")
 ARGS = ap.parse_args()
@@ -164,14 +166,17 @@ def main():
             n_new += 1
             f = t["feed"]
             label = f["category"].lower()
-            category = book_cat.get(label, aliases.get(label, "Unknown"))
+            fallback = f["category"] if ARGS.preserve_feed_labels else "Unknown"
+            category = book_cat.get(label, aliases.get(label, fallback))
             if not f["reviewed"]:
                 party = counterparties.find(t) or {}
-                category = party.get("statementCategories", {}).get(t["description"].lower(), party.get("category",category))
-            category = book_cat.get(category.lower(), "Unknown")
+                category = party.get("statementCategories", {}).get(t["description"].lower(), party.get("category", category))
+            if not ARGS.preserve_feed_labels or (not f["reviewed"] and ("Unknown" in uncertain_categories or legacy_review)):
+                category = book_cat.get(category.lower(), "Unknown")
             ov = {"category": category, "notes": f["notes"], "tags": list(f["tags"]),
                   "reviewed": f["reviewed"], "updatedAt": now}
-            if category == "Unknown" or (not f["reviewed"] and category in uncertain_categories):
+            unknown = not category or category == "Unknown"
+            if (unknown and not ARGS.preserve_feed_labels) or (not f["reviewed"] and (unknown or category in uncertain_categories)):
                 ov["unsure"] = True
             ov.update(convert_review_tags(ov))
             if f.get("owner") and f["owner"] != acct_owner.get(t["account"]): ov["owner"] = f["owner"]

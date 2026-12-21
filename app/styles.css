@@ -1,4 +1,4 @@
-/* HouseBooks Local */
+/* HouseBooks */
 :root {
   --canvas: #f8f9f6; --card: #fff; --surface: #edf1ed; --ink: #182e2b; --ink-muted: #47605b;
   --border: #e7ece9; --greige: #c5d1cb; --group: #eaf1ec; --subgroup: #f4f7f5;
@@ -579,59 +579,6 @@ tr.inspecting-row td { background: var(--surface); }
 #detail-note { display: block; box-sizing: border-box; width: 100%; padding: 6px; resize: vertical; font: inherit;
   color: var(--ink); background: var(--card); border: 1px solid var(--border); border-radius: var(--r); }
 .detail-note-actions { display: flex; gap: 4px; margin-top: 4px; }
-
-.sign-in {
-  width: 100vw; min-height: 100dvh; display: grid; place-items: center;
-  padding: 24px; background: radial-gradient(ellipse at 50% 32%, color-mix(in srgb, var(--yellow) 14%, var(--canvas)), var(--canvas) 66%);
-}
-.sign-in-card {
-  width: min(100%, 372px); padding: 42px clamp(24px, 7vw, 44px) 38px; text-align: center;
-  border: 1px solid var(--greige); border-radius: 16px; background: var(--card);
-  box-shadow: 0 16px 48px rgba(0,0,0,.08);
-}
-.daybook-mark { display: block; margin-inline: auto; }
-.sign-in h1 { margin: 12px 0 10px; font-size: clamp(35px, 9vw, 45px); letter-spacing: -.045em; line-height: 1.1; }
-.sign-in-description { margin: 0 0 24px; color: var(--ink-muted); font-size: 14px; line-height: 1.5; text-wrap: pretty; }
-.sign-in .google-sign-in {
-  width: 100%; height: 43px; justify-content: center; border-color: var(--greige);
-  border-radius: 6px; font-weight: 600; background: var(--surface);
-}
-.sign-in .google-sign-in:hover { border-color: var(--focus); background: var(--selected-row); }
-.sign-in .google-sign-in:disabled { opacity: .65; cursor: progress; }
-.consent-card { width: min(100%, 430px); }
-.consent-card h1 { font-size: clamp(28px, 6vw, 36px); text-wrap: balance; }
-.consent-account { margin: 0 0 16px; padding: 10px; border-radius: 6px; background: var(--surface); overflow-wrap: anywhere; }
-.consent-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-.consent-actions .btn { min-height: 38px; border-radius: 6px; }
-.consent-actions .consent-approve { background: var(--accent); color: var(--card); border-color: transparent; font-weight: 600; }
-.consent-actions .consent-approve:hover { opacity: .85; }
-.consent-actions .btn:disabled { opacity: .65; cursor: progress; }
-.consent-actions:not([hidden]) + .google-sign-in { height: 36px; background: transparent; border-color: transparent; color: var(--ink-muted); }
-.consent-actions:not([hidden]) + .google-sign-in:hover { background: var(--surface); color: var(--ink); }
-.sign-in #home { display: inline-block; margin-top: 12px; }
-#sign-in-status, #access-status { margin: 10px 0 0; color: var(--ink-muted); overflow-wrap: anywhere; }
-#sign-in-status:empty, #access-status:empty { display: none; }
-#sign-in-sign-out { margin-top: 12px; }
-
-.book-access {
-  width: min(470px, calc(100vw - 28px)); max-height: calc(100dvh - 30px); padding: 20px;
-  border: 1px solid var(--greige); border-radius: 12px; color: var(--ink); background: var(--card);
-  box-shadow: 0 16px 48px rgba(0,0,0,.24);
-}
-.book-access::backdrop { background: rgba(20,20,18,.48); }
-.book-access header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
-.book-access h2 { font-size: 23px; }
-.access-book { display: flex; gap: 10px; align-items: center; }
-.access-book select { width: 100%; }
-.access-members { padding: 0; margin: 14px 0; }
-.access-members li { display: flex; align-items: center; gap: 8px; min-height: 41px; border-bottom: 1px solid var(--border); }
-.access-members li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.access-members small { color: var(--ink-muted); }
-.access-grant label { display: block; margin-bottom: 5px; }
-.access-grant > div { display: flex; gap: 8px; }
-.access-grant input { flex: 1; min-width: 0; }
-.access-grant button { white-space: nowrap; }
-#access-status.error { color: var(--red); }
 
 .tag-directory { width: min(850px, 100vw); padding: 18px 20px 80px; }
 .tag-directory h2 { margin: 0 0 8px; font-size: 17px; font-weight: 600; }

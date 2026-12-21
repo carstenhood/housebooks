@@ -21,13 +21,13 @@ def merge_overlay(disk, incoming):
             out[rid] = row
     return out
 
-def book_list():
+def book_list(labels=None):
     out = []
     for bid, d in books.books().items():
         directory = Path(d)
         try: config = json.loads((directory / 'config.json').read_text())
         except ValueError: config = {}
-        b = config.get('book', {})
+        b = (labels or {}).get(bid, config.get('book', {}))
         rules = set(config.get('followUpTags', config.get('tags', [])))
         try:
             overlay = json.loads((directory / 'overlay.json').read_text())
@@ -88,7 +88,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         if urllib.parse.urlparse(self.path).path == "/api/books":
-            return self.send_json(book_list())
+            return self.send_json(book_list(self.server.labels))
         super().do_GET()
 
     def do_POST(self):
@@ -145,13 +145,15 @@ class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
-def serve():
+def serve(labels=None):
     for directory in books.books().values():
         with books.write_lock(directory):
             tag_edits.finish_pending(Path(directory))
             tag_edits.migrate_review_tag(Path(directory))
     print(f"Serving HouseBooks on http://127.0.0.1:{PORT}")
-    http.server.ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()
+    with http.server.ThreadingHTTPServer(("127.0.0.1", PORT), H) as server:
+        server.labels = labels
+        server.serve_forever()
 
 if __name__ == "__main__":
     with books.write_lock(books.DATA_ROOT):
