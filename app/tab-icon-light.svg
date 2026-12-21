@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="3 3 34 34">
+  <mask id="dollar" maskUnits="userSpaceOnUse" x="3" y="3" width="34" height="34">
+    <path fill="white" d="M3 3h34v34H3z"/>
+    <path fill="black" transform="translate(3.2 2.2) scale(.84)" d="M16 17.5h8V20h-5.5v1.5H24v6h-8V25h5.5v-1.5H16zM19 15.5h2v2h-2zM19 27.5h2v2h-2z"/>
+  </mask>
+  <path fill="#163f39" mask="url(#dollar)" d="M4 17 20 8l6 3.375V8h4v5.625L36 17h-4v15H8V17z"/>
+</svg>
