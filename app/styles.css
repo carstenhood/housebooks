@@ -1,25 +1,36 @@
 /* HouseBooks */
 :root {
-  --canvas: #f8f9f6; --card: #fff; --surface: #edf1ed; --ink: #182e2b; --ink-muted: #47605b;
-  --border: #e7ece9; --greige: #c5d1cb; --group: #eaf1ec; --subgroup: #f4f7f5;
-  --total: #dce8e1; --total-line: #adc6b8; --pick: #ffe9b7; --pick-line: #d5a84e;
-  --ink-faint: #83948c; --dot-s: 57%; --dot-l: 42%; --owner-shared: #788883;
-  --band: #153e38; --band-ink: #fbfcf8; --red: #bb4933; --green: #217351; --yellow: #f2c358;
-  --selected-row: color-mix(in srgb, var(--yellow) 25%, var(--card));
-  --attention-ink: #824518; --attention-bg: #ffe8d1; --unsure-bg: #fff7e4;
-  --accent: #163f39; --focus: #39756d; --on-yellow: #153e38;
-  --sans: system-ui, sans-serif; --serif: Georgia, serif; --mono: ui-monospace, monospace;
-  --r: 5px; --topbar: 48px; --selbar: 44px;
+  --canvas: #fbfaf7; --card: #ffffff; --surface: #f2ece2; --ink: #1b2026; --ink-muted: #505561;
+  --border: #eeeeee; --greige: #d7d2c7; --group: #f2f2f2; --subgroup: #f9f9f9;
+  /* summary bottom lines: Total a plain lighter gray, the selection subtotal a warm amber; selected rows carry a faint amber too */
+  --total: #e2e1dd; --total-line: #c4c2bc; --pick: #f5e3bd; --pick-line: #d9bd7f;
+  --ink-faint: #a6a9b0; /* excluded / ended rows: fainter than muted, still solid */
+  --dot-s: 62%; --dot-l: 46%; /* account dots: hue from the account's kind, spread across the kind's range */
+  --owner-shared: #8a8f99;
+  --band: #1b2026; --band-ink: #fbfaf7;
+  --red: #d04724; --green: #3e8343; --yellow: #edcc73; --on-yellow: #1b2026;
+  --selected-row: color-mix(in srgb, var(--yellow) 24%, var(--card));
+  --attention-ink: #87521b; --attention-bg: #f8e8de; --unsure-bg: #fcf7eb;
+  --accent: #1b2026; --focus: #94712b;
+  /* Inter and Lora show where they're installed or the page loads them; the local app makes no outside requests */
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --serif: "Lora", Georgia, serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --r: 2px; --topbar: 48px; --selbar: 44px;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --canvas: #14201f; --card: #1b2b29; --surface: #243834; --ink: #edf6ef; --ink-muted: #abc0ba;
-  --border: #354944; --greige: #415853; --group: #2a403a; --subgroup: #21342f;
-  --total: #325247; --total-line: #56806e; --pick: #544224; --pick-line: #99703c;
-  --ink-faint: #829891; --dot-l: 66%; --owner-shared: #9fafac;
-  --band: #0d1918; --band-ink: #f4fbfa; --red: #ff9980; --green: #8fd6aa; --yellow: #e1b65a;
-  --attention-ink: #ffce9b; --attention-bg: #4c3421; --unsure-bg: #3c3321;
-  --accent: #e8f6ee; --focus: #8fcdbb;
+  --canvas: #1c1c1b; --card: #252524; --surface: #2e2e2c; --ink: #e9e6dd; --ink-muted: #a4a29c;
+  --border: #393935; --greige: #403f3b; --group: #34332f; --subgroup: #2c2b29;
+  --total: #45474c; --total-line: #5c5f65; --pick: #4a3f26; --pick-line: #7a6434;
+  --ink-faint: #5d6066;
+  --dot-s: 60%; --dot-l: 64%;
+  --owner-shared: #9fa1a5;
+  --band: #111317; --band-ink: #e9e6dd;
+  --red: #e8836e; --green: #79c088; --yellow: #edcc73;
+  --selected-row: color-mix(in srgb, var(--yellow) 17%, var(--card));
+  --attention-ink: #efb773; --attention-bg: #3d302b; --unsure-bg: #37332b;
+  --accent: #e9e6dd; --focus: #dab761;
   color-scheme: dark;
 }
 
@@ -27,14 +38,11 @@
 html, body { margin: 0; min-height: 100%; }
 /* body grows to the widest table so the sticky chrome spans the whole scroll width;
    the chrome's own rows stick to the viewport's left edge so they never scroll away sideways */
-/* Figure colors. One colored direction sits against black ink, so it runs a touch lighter to stand apart
-   from it; with both directions colored the hues contrast each other and can run deeper on paper. */
-body { --pos: var(--green); --neg: var(--red); }
-body.emph-both { --pos: #175f46; --neg: #a43d2d; }
-body.pal-cb { --pos: #2f6fd0; --neg: #c9721c; }
-body.pal-cb.emph-both { --pos: #2a63c4; --neg: #b3611a; }
-:root[data-theme="dark"] body, :root[data-theme="dark"] body.emph-both { --pos: var(--green); --neg: var(--red); }
-:root[data-theme="dark"] body.pal-cb, :root[data-theme="dark"] body.pal-cb.emph-both { --pos: #7aaeee; --neg: #f0a45c; }
+/* Figure colors. The light ones are deep enough to read at 4.5:1 or better on every row shade, including Total. */
+body { --pos: #24642b; --neg: #a83214; }
+body.pal-cb { --pos: #1d4fa8; --neg: #9c4600; }
+:root[data-theme="dark"] body { --pos: var(--green); --neg: var(--red); }
+:root[data-theme="dark"] body.pal-cb { --pos: #7aaeee; --neg: #f0a45c; }
 body { background: var(--canvas); color: var(--ink); font: 13px/1.45 var(--sans); -webkit-font-smoothing: antialiased; width: max-content; min-width: 100%; }
 .topbar, .controls, .chips { position: sticky; left: 0; width: 100vw; }
 h1, h2, h3 { font-family: var(--serif); font-weight: 500; margin: 0; }
@@ -52,7 +60,7 @@ body.chrome-hidden .chrome { transform: translateY(-100%); }
 #summary-home { display: flex; align-items: center; gap: 7px; text-decoration: none; border-radius: var(--r); }
 #summary-home:hover { text-decoration: underline; text-underline-offset: 3px; }
 .header-mark { flex: none; color: var(--accent); }
-:root[data-theme="dark"] .header-mark { color: var(--yellow); }
+:root[data-theme="dark"] .header-mark { color: #fac84b; }
 .topbar .btn.book { height: 26px; padding: 0 10px; font-size: 12px; letter-spacing: .02em; background: color-mix(in srgb, var(--band-ink) 8%, transparent); border-color: transparent; color: var(--band-ink); }
 .topbar .btn.book:hover { background: color-mix(in srgb, var(--band-ink) 16%, transparent); }
 .topbar .btn.book .caret { font-size: 10px; opacity: .6; margin-left: 6px; }
@@ -371,6 +379,7 @@ tr.grp td .n { color: var(--ink-muted); font-weight: 400; margin-left: 6px; }
 .summary tr.grp.d2 td.name, .summary tr.grp.d3 td.name, .summary tr.grp.d4 td.name { font-weight: 500; }
 .summary tr.leaf td { font-weight: 400; }
 .summary tr.leaf td.mcol { font-weight: 300; }
+:root[data-theme="light"] .summary tr.leaf td.mcol { font-weight: 400; } /* thin figures wash out on white */
 .summary tr.leaf td.name, .summary tr.leaf td.num { color: color-mix(in srgb, var(--ink) 78%, var(--ink-muted)); }
 body.emph-pos .summary tr.leaf td.num.pos, body.emph-both .summary tr.leaf td.num.pos { color: var(--pos); }
 body.emph-neg .summary tr.leaf td.num.neg, body.emph-both .summary tr.leaf td.num.neg { color: var(--neg); }

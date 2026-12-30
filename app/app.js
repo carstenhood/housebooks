@@ -27,7 +27,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // number display preferences (per device): sign style, which direction is colored, palette
-const PREF_DEFAULT = { sign: 'none', mark: 'neg', emph: 'pos', palette: 'std' };
+const PREF_DEFAULT = { sign: 'none', mark: 'neg', emph: 'both', palette: 'cb' };
 let PREF = { ...PREF_DEFAULT };
 try { PREF = { ...PREF_DEFAULT, ...JSON.parse(localStorage.getItem('numprefs') || '{}') }; } catch (e) {}
 // mark the exceptional direction: negatives (default) or positives, in a table that is mostly spending

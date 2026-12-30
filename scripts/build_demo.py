@@ -25,6 +25,10 @@ def build(site):
         ("<title>HouseBooks</title>", "<title>HouseBooks demo</title>"),
         ("HouseBooks is a private tool for tracking household spending and reviewing transactions.",
          "Try HouseBooks, a spending dashboard that runs on your own computer, with a made-up household."),
+        # The local app stays offline, so only the online demo loads its fonts.
+        ('<link rel="stylesheet" href="styles.css">',
+         '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=Lora:wght@500&display=swap" rel="stylesheet">\n'
+         '<link rel="stylesheet" href="styles.css">'),
     ):
         assert old in page, old
         page = page.replace(old, new)
