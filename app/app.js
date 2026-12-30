@@ -90,7 +90,8 @@ const undoStack = [], redoStack = [];
 // ---------- data ----------
 async function load() {
   S.books = hosted ? await hosted.books() : await readJson('/api/books');
-  S.books.sort((a, b) => byName(a.name, b.name));
+  const rank = b => b.sort_order ?? Infinity;
+  S.books.sort((a, b) => (rank(a) === rank(b) ? byName(a.name, b.name) : rank(a) - rank(b)));
   const want = S.book || (hosted ? hosted.preferredBook() : sessionStorage.getItem('book'));
   S.book = S.books.some(b => b.id === want) ? want : S.books[0]?.id;
   if (!S.book) throw new Error(hosted ? 'This account has no book access yet.' : 'Create a book first. See README.md.');

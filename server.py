@@ -28,6 +28,7 @@ def book_list(labels=None):
         try: config = json.loads((directory / 'config.json').read_text())
         except ValueError: config = {}
         b = (labels or {}).get(bid, config.get('book', {}))
+        order = config.get('book', {}).get('order')
         rules = set(config.get('followUpTags', config.get('tags', [])))
         try:
             overlay = json.loads((directory / 'overlay.json').read_text())
@@ -39,7 +40,8 @@ def book_list(labels=None):
                 count = sum(row['id'] in queued for row in feed['rows'])
         except (OSError, ValueError):
             count = None
-        out.append({"id": bid, "name": b.get("name") or bid, "short": b.get("short") or bid, "queue_count": count})
+        out.append({"id": bid, "name": b.get("name") or bid, "short": b.get("short") or bid, "queue_count": count,
+                    "sort_order": order if type(order) in (int, float) else None})
     return out
 
 class H(http.server.SimpleHTTPRequestHandler):

@@ -110,6 +110,17 @@ class LocalTest(unittest.TestCase):
         (self.book / "config.json").write_text(json.dumps(cfg))
         self.assertIn("cap 240", self.call("scripts/lint.py", "--book", "home", ok=False))
 
+    def test_book_order(self):
+        for name, order in (("first", 2), ("second", None)):
+            book = self.home / name
+            book.mkdir(parents=True)
+            (book / "config.json").write_text(json.dumps({"book": {"name": name, "order": order}}))
+        code = "import json, server; print(json.dumps(server.book_list({'first': {'name': 'Renamed'}})))"
+        listed = {b["id"]: b for b in json.loads(self.call("-c", code))}
+        self.assertEqual(listed["first"]["name"], "Renamed")
+        self.assertEqual(listed["first"]["sort_order"], 2)
+        self.assertIsNone(listed["second"]["sort_order"])
+
     def test_review_rules(self):
         from scripts.review import convert_review_tags, review_problems
 
