@@ -225,7 +225,7 @@ class LocalTest(unittest.TestCase):
         names = [c["name"] for c in cfg["categories"]]
         self.assertEqual(len(names), len(set(names)))
         self.assertTrue(set(cfg["categoryAliases"].values()) <= set(names))
-        self.assertTrue(all(c["description"] for c in cfg["categories"]))
+        self.assertTrue(all(c["icon"] and " " not in c["icon"] for c in cfg["categories"]))
 
     def test_split_validation(self):
         self.csv.write_text(HEADER + SALE)
@@ -243,6 +243,11 @@ class LocalTest(unittest.TestCase):
         from housebooks import ingest
         from scripts.demo import example
 
+        site = self.root / "site"
+        self.call("scripts/build_demo.py", site)
+        self.assertEqual(json.loads((site / "api" / "books").read_text())[0]["id"], "demo")
+        self.assertIn("demo-entry.js", (site / "index.html").read_text())
+        self.assertTrue((site / "data" / "demo" / "transactions.json").is_file())
         ingest(self.home, "demo", example(), True, True)
         self.assertFalse(self.book.exists())
         sample = json.loads((self.home / "demo" / "overlay.json").read_text())

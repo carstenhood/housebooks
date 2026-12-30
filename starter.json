@@ -1,132 +1,157 @@
 {
   "presets": {
-    "everything": {"name": "Default", "exclude": ["transfers", "capital"]},
-    "regular": {"name": "Regular living", "exclude": ["income", "occasional", "tax", "transfers", "capital", "review"]},
+    "everything": {"name": "Default", "exclude": ["transfers", "investment-loan-transfers"]},
+    "regular": {"name": "Regular living", "exclude": ["cat:Income tax", "investment-loan", "business", "other-income", "transfers", "investment-loan-transfers"]},
     "bank": {"name": "Bank reconciliation", "exclude": []}
   },
   "groups": [
-    ["income", "Income", "Money earned or received. Put refunds against the original expense.", {
-      "Paychecks": "Net pay deposited after withholding. Track a bonus separately if you want to compare ordinary months.",
-      "Bonuses": "Irregular compensation outside the normal pay cycle.",
-      "Business income": "Client payments or draws from a separate business.",
-      "Interest income": "Interest credited to tracked accounts.",
-      "Gift income": "Money given to the household without an expectation of repayment.",
-      "Sold items": "Proceeds from personal items you owned for a while. Put quick resales against the purchase instead.",
-      "Other income": "Other incoming money that is neither a transfer nor a refund."
+    ["other-income", "Other income", "", {
+      "Gift income": "🎀",
+      "Sold items": "💰 Things you owned for a while. Resales tied to a specific purchase, such as tickets, offset the original category."
     }],
-    ["home", "Housing", "The ongoing cost of keeping a home.", {
-      "Rent": "Rent for your primary home. Treat refundable deposits separately.",
-      "Mortgage": "Home loan payments. If you separate principal, record it under Loan principal.",
-      "Property tax": "Property tax paid directly. Avoid counting tax already included in mortgage escrow.",
-      "Home insurance": "Homeowners or renters coverage paid directly.",
-      "Utilities": "Electricity, heating, water, sewer and waste collection.",
-      "Internet": "Home internet service and equipment rental.",
-      "Maintenance & repairs": "Upkeep, replacement parts and paid repairs.",
-      "Other housing": "Association dues and other recurring housing costs."
+    ["earned-income", "Earned income", "", {
+      "Paychecks": "💵 Net deposits after withholding.",
+      "Bonuses": "🏅",
+      "Business income": "🏢 Client payments or draws from your own business."
     }],
-    ["food", "Food & drink", "Everyday meals at home and away.", {
-      "Groceries": "Food and ingredients for home. Separate nonfood items when the receipt supports it.",
-      "Eateries": "Restaurant meals and takeout, including tips.",
-      "Food delivery": "Prepared meals delivered to you, including service fees and tips.",
-      "Drinks & treats": "Coffee, ice cream, snacks and small stops between meals.",
-      "Bars & alcohol": "Bar tabs and purchases primarily for alcohol.",
-      "Other food": "Other food costs such as a meal plan."
-    }],
-    ["transport", "Transportation", "Getting around locally and keeping vehicles running.", {
-      "Fuel": "Vehicle fuel and public charging. Use the receipt for convenience store purchases.",
-      "Car payment": "Vehicle lease or financing payment. Exclude principal if recorded separately.",
-      "Car insurance": "Vehicle coverage and roadside plans.",
-      "Car maintenance": "Repairs, tires, inspections, washes and servicing.",
-      "Parking & tolls": "Parking, toll roads and bridge fees.",
-      "Public transit": "Local bus, train and ferry fares or passes.",
-      "Rides & rentals": "Taxis, ride services and short rentals for local use.",
-      "Other transportation": "Other local travel and vehicle costs."
-    }],
-    ["shopping", "Household & personal", "Classify purchases by the items in the basket, regardless of retailer.", {
-      "Home & houseware": "Supplies, kitchenware, bedding, furniture and everyday household replacements.",
-      "Clothing": "Clothes, footwear, accessories and alterations.",
-      "Personal care": "Haircuts, toiletries, cosmetics and grooming.",
-      "Office & tech": "Personal electronics, accessories, stationery and office equipment.",
-      "Pets": "Food, supplies, grooming and veterinary care.",
-      "Childcare": "Daycare, babysitting and after-school care.",
-      "Postage & shipping": "Standalone postage and shipping. Include order delivery in the purchase when possible.",
-      "Other shopping": "Known purchases that do not fit the other shopping categories."
-    }],
-    ["health", "Health & fitness", "Use amounts actually paid by the household, net of reimbursements.", {
-      "Medical": "Visits, tests, treatment and out-of-pocket medical bills.",
-      "Dental": "Dental exams, procedures and orthodontics.",
-      "Pharmacies": "Prescription and over-the-counter medicines.",
-      "Health insurance": "Premiums paid from tracked accounts.",
-      "Fitness & sports": "Gym memberships, classes, leagues and gear for activities you participate in.",
-      "Other health": "Vision care, health supplies and other out-of-pocket care."
-    }],
-    ["media", "Media & recreation", "Subscriptions, hobbies and leisure.", {
-      "Phone": "Mobile service and phone plans.",
-      "Software subscriptions": "Personal apps, online services and cloud storage.",
-      "Video": "Streaming video, rentals and movie tickets.",
-      "Audio": "Music, podcasts and audio memberships.",
-      "Books & reading": "Print and digital books, news and periodicals.",
-      "Live events": "Performances, concerts and sports tickets.",
-      "Parks & outdoors": "Day passes, recreation permits and outdoor activities.",
-      "Other recreation": "Hobbies, games and other leisure activities."
-    }],
-    ["finance", "Financial & legal", "Fees and interest are expenses even when principal is tracked separately.", {
-      "Financial fees": "Bank and card fees, less general cash rewards. Apply purchase-specific credits to the purchase.",
-      "Loan interest": "Interest paid on loans, cards and lines of credit.",
-      "Investment fees": "Advisory, custody and investment account fees paid from tracked accounts.",
-      "Tax preparation": "Professional filing help and tax software.",
-      "Other financial & legal": "Legal services, government fees and other administrative costs."
-    }],
-    ["occasional", "Occasional expenses", "Keep irregular expenses visible without building them into the regular living baseline.", [
-      ["travel", "Travel", "Use for trips away from home. Tag a trip to see all of its costs together.", {
-        "Accommodations": "Hotels, guest stays and campsite fees.",
-        "Flights": "Airfare, baggage and seat charges.",
-        "Trip transportation": "Long-distance tickets, car rentals and rides during a trip.",
-        "Travel meals": "Meals purchased while traveling when tracked as part of the trip.",
-        "Other travel": "Travel insurance, visas and other trip-specific costs."
+    ["living", "Living expenses", "", [
+      ["housing", "Housing", "", {
+        "Rent": "🔑",
+        "Mortgage": "🏠 Keep principal and interest together.",
+        "HOA": "🏘️",
+        "Home insurance": "🧯",
+        "Property tax": "📜",
+        "Utilities": "💡 Electricity, gas, water and trash.",
+        "Internet": "🌐",
+        "Repairs & improvements": "🧰"
       }],
-      ["giving", "Gifts & giving", "Gifts and support paid to others.", {
-        "Gifts": "Gifts for others, regardless of the merchant or type of item.",
-        "Donations": "Charitable contributions and fundraising gifts.",
-        "Hosting events": "Food, space and supplies for events you host.",
-        "Other giving": "Other financial support provided to others."
+      ["food", "Food & dining", "", {
+        "Groceries": "🛒",
+        "Local food": "🐄 Food bought directly from farms or farmers’ markets.",
+        "Food & drink orders": "🥡 Specialty food and drinks ordered online.",
+        "Eateries": "🍽️",
+        "Drinks & treats": "☕",
+        "Bars & alcohol": "🍷"
       }],
-      ["projects", "Projects & changes", "Keep large changes separate from recurring upkeep.", {
-        "Home improvements": "Major upgrades, renovations and one-time installations.",
-        "Moving": "Movers, truck hire, storage and relocation expenses.",
-        "Education": "Tuition, courses, books and conference fees for study."
+      ["kids", "Kids", "", {
+        "Childcare": "🧒 Includes babysitters.",
+        "School": "🎒 Includes tuition, supplies and lunches.",
+        "Kids’ activities": "⚽ Includes lessons, sports and camps.",
+        "Toys & gear": "🧸 Includes diapers and baby supplies. Clothes go under Clothing.",
+        "Other kids": "🎈"
+      }],
+      ["vehicles", "Vehicles", "", {
+        "Car insurance": "🚘 Boat insurance goes under Boat.",
+        "Car maintenance": "🔧",
+        "Car payment": "🚗",
+        "Gas stations": "⛽",
+        "Boat": "🛥️ Includes insurance, storage, fuel and upkeep.",
+        "Bicycle": "🚲"
+      }],
+      ["health", "Health", "", {
+        "Medical": "🩺",
+        "Dentist": "🦷",
+        "Pharmacies": "💊",
+        "Health insurance": "🩹",
+        "Coaching & counseling": "🗣️",
+        "Massage & PT": "💆",
+        "Health products": "🌿",
+        "Health subscriptions": "⌚ Includes health apps and memberships.",
+        "Personal care": "💇"
+      }],
+      ["software", "Software", "", {
+        "Software subscriptions": "💻 Check for health and business expenses first.",
+        "Phone bill": "📱"
+      }],
+      ["financial", "Financial", "", {
+        "Government fees": "🧾",
+        "Financial fees": "🏦 Includes card points redemptions. Investment-related charges go under Investment fees.",
+        "Tax prep": "📊",
+        "Other financial & legal": "⚖️ Includes tax planning. Filing goes under Tax prep.",
+        "Life & other insurance": "☂️",
+        "Student loans": "🎓"
+      }],
+      ["shopping", "Shopping", "", {
+        "Amazon": "📦 Only for unidentified items. Categorize known purchases by item.",
+        "Clothing": "👕",
+        "Home & houseware": "🛋️ Household goods. Work on the house goes under Repairs & improvements.",
+        "Office & tech": "🖥️",
+        "Pets": "🐶",
+        "Other shopping": "🛍️"
+      }],
+      ["activities", "Activities", "", {
+        "Fitness & sports": "🏋️ Includes gyms, leagues and gear.",
+        "Live shows": "🎭 Includes drinks when hard to separate from the event.",
+        "Sports events": "🏟️",
+        "Museums & sites": "🏰",
+        "Parks & outdoors": "🏞️ Includes zoos and park passes.",
+        "Hosting events": "🎉 Events you host, from birthday parties to weddings.",
+        "Other recreation": "🎳"
+      }],
+      ["media", "Media", "", {
+        "Audio": "🎧",
+        "Books & reading": "📚",
+        "Cinema": "🎬",
+        "Video": "📺",
+        "Other media": "📰 Includes news subscriptions and games."
+      }],
+      ["travel", "Travel", "", {
+        "Accommodations": "🏨",
+        "Flying": "✈️ Includes seat and bag fees.",
+        "Public transit": "🚌",
+        "Rides & rentals": "🚕",
+        "Parking & tolls": "🅿️",
+        "Travel insurance": "🧳",
+        "Other travel": "🏖️ Includes trip cash, visas and phone plans abroad."
+      }],
+      ["other", "Other", "", {
+        "Moving": "🚚",
+        "Postage & shipping": "📮",
+        "Cash withdrawals": "🏧 Cash of unknown purpose at home. Trip cash goes under Other travel.",
+        "Miscellaneous": "🗂️",
+        "Unknown": "❓"
       }]
     ]],
-    ["tax", "Taxes", "Tax payments outside payroll.", {
-      "Income tax": "Payments and refunds at filing time or for estimated taxes. Net pay already reflects withholding."
+    ["gifts", "Gifts & donations", "", {
+      "Donations": "❤️",
+      "Gifts": "🎁"
     }],
-    ["review", "To review", "Included in the default total so unidentified spending stays visible.", {
-      "Reimbursable expenses": "Temporary costs paid on another party’s behalf. Match incoming repayment here.",
-      "Cash withdrawals": "Cash leaving tracked accounts when its final use is unknown.",
-      "Unknown": "Use while the purpose is unresolved. Mark Unsure and revisit when evidence arrives."
+    ["business", "Business", "", {
+      "Business expenses": "💼 Business costs paid personally.",
+      "Reimbursable expenses": "↩️ Use for both the expense and its reimbursement."
     }],
-    ["capital", "Investments & loans", "Cash moving to or from assets and debts outside the book. Excluded from ordinary income and spending.", {
-      "Investments": "Contributions to, and withdrawals from, untracked investment accounts.",
-      "Loan principal": "Amounts borrowed or principal repaid when the other account is outside the book.",
-      "Real estate": "Property purchase and sale proceeds or deposits, separate from ongoing housing costs.",
-      "Other capital transfers": "Other movements of capital outside the tracked accounts."
+    {"Income tax": "🏛️ IRS payments and refunds. Paychecks are net of withholding."},
+    ["investment-loan", "Investment & loan income/costs", "Income and costs of holding investments or borrowing. Put movements of principal under Investment & loan transfers.", {
+      "Interest income": "🪙",
+      "Loan interest": "💸 Includes credit lines.",
+      "Investment fees": "🔐 Includes account fees and paid advice."
     }],
-    ["transfers", "Between accounts", "Use only when both sides are tracked. The pair should net to zero across the same period.", {
-      "Account transfer": "Both sides of money moved between tracked bank accounts.",
-      "Credit card payment": "Payment from a tracked bank account and matching credit on a tracked card.",
-      "Payment app transfer": "Funding or cashing out a tracked payment app. Categorize actual payments by purpose."
+    ["transfers", "Account transfers", "Transfers between tracked accounts, including card payments. Each pair should net to zero.", {
+      "Account transfer": "🔁",
+      "Credit card payment": "💳 Both sides of a card payment.",
+      "Payment app transfer": "📲 Transfers between checking and payment apps. Purchases follow their purpose."
+    }],
+    ["investment-loan-transfers", "Investment & loan transfers", "Money moving to or from untracked investments, property or debt. Positive means withdrawn or borrowed. Negative means invested or repaid.", {
+      "Investments": "📈",
+      "Retirement & college savings": "🌱",
+      "Real estate": "🪧 Includes closing costs.",
+      "Loans & credit lines": "📃 Draws and principal repayments."
     }]
   ],
   "aliases": {
-    "Paychecks & salary": "Paychecks", "Paycheck": "Paychecks", "Salary": "Paychecks",
+    "Paychecks & salary": "Paychecks", "Paycheck": "Paychecks", "Salary": "Paychecks", "Interest": "Interest income",
     "Restaurants & bars": "Eateries", "Restaurants": "Eateries", "Coffee shops": "Drinks & treats",
-    "Electricity": "Utilities", "Gas": "Fuel", "Gas stations": "Fuel",
-    "Auto insurance": "Car insurance", "Auto maintenance": "Car maintenance",
-    "Auto payment": "Car payment", "Taxi & ride shares": "Rides & rentals",
-    "Dentist": "Dental", "Pharmacy": "Pharmacies", "Fitness": "Fitness & sports",
-    "Electronics": "Office & tech", "Home supplies": "Home & houseware",
-    "Charity": "Donations", "Air travel": "Flights", "Hotels": "Accommodations",
-    "Cash & atm": "Cash withdrawals", "Transfer": "Account transfer",
+    "Gas & electric": "Utilities", "Electricity": "Utilities", "Water": "Utilities", "Garbage": "Utilities",
+    "Internet & cable": "Internet", "Phone": "Phone bill", "Home improvement": "Repairs & improvements",
+    "Gas": "Gas stations", "Fuel": "Gas stations", "Auto insurance": "Car insurance",
+    "Auto maintenance": "Car maintenance", "Auto payment": "Car payment", "Taxi & ride shares": "Rides & rentals",
+    "Dental": "Dentist", "Pharmacy": "Pharmacies", "Fitness": "Fitness & sports",
+    "Electronics": "Office & tech", "Home supplies": "Home & houseware", "Furniture & housewares": "Home & houseware",
+    "Shopping": "Other shopping", "Child care": "Childcare", "Child activities": "Kids’ activities", "Education": "School",
+    "Entertainment & recreation": "Other recreation", "Charity": "Donations",
+    "Air travel": "Flying", "Flights": "Flying", "Hotels": "Accommodations", "Travel & vacation": "Other travel",
+    "Taxes": "Income tax", "Insurance": "Life & other insurance", "Student loan": "Student loans", "Financial & legal services": "Other financial & legal",
+    "Loan repayment": "Loans & credit lines", "Cash & atm": "Cash withdrawals", "Transfer": "Account transfer",
     "Credit card payments": "Credit card payment", "Uncategorized": "Unknown"
   }
 }

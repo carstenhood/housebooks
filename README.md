@@ -14,7 +14,9 @@ It will follow [the setup guide](SETUP.md) to help you bring in your transaction
 
 ## Try the demo
 
-Run this in the HouseBooks folder and open [the dashboard](http://127.0.0.1:8765). The household is fictional.
+[Click around the live demo](https://housebooks.carstenhood.com). The household is fictional.
+
+To run it on your computer, use this in the HouseBooks folder and open [the dashboard](http://127.0.0.1:8765).
 
 ```sh
 python3 housebooks.py demo

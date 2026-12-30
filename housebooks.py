@@ -46,20 +46,26 @@ def starter(name, start):
     seed = read(ROOT / "starter.json")
     categories = []
 
+    def add(members):
+        """Each value is an icon, then an optional description."""
+        for name, text in members.items():
+            icon, _, description = text.partition(" ")
+            categories.append({"name": name, "description": description, "icon": icon,
+                               "active": {"from": None, "to": None}})
+        return list(members)
+
     def group(item):
         key, title, note, members = item
         node = {"id": key, "name": title, "notes": note}
         if isinstance(members, list):
             node["children"] = [group(child) for child in members]
         else:
-            node["categories"] = list(members)
-            categories.extend(
-                {"name": n, "description": d, "icon": "", "active": {"from": None, "to": None}}
-                for n, d in members.items()
-            )
+            node["categories"] = add(members)
         return node
 
-    tree = [group(item) for item in seed["groups"]]
+    tree = []
+    for item in seed["groups"]:
+        tree.extend(add(item) if isinstance(item, dict) else [group(item)])
     return {
         "book": {"name": name, "short": name},
         "dataStart": start,
