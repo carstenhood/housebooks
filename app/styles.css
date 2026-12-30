@@ -1,17 +1,17 @@
 /* HouseBooks */
 :root {
-  --canvas: #fbfaf7; --card: #ffffff; --surface: #f2ece2; --ink: #1b2026; --ink-muted: #505561;
-  --border: #eeeeee; --greige: #d7d2c7; --group: #f2f2f2; --subgroup: #f9f9f9;
-  /* summary bottom lines: Total a plain lighter gray, the selection subtotal a warm amber; selected rows carry a faint amber too */
-  --total: #e2e1dd; --total-line: #c4c2bc; --pick: #f5e3bd; --pick-line: #d9bd7f;
-  --ink-faint: #a6a9b0; /* excluded / ended rows: fainter than muted, still solid */
+  --canvas: #fbfaf7; --card: #ffffff; --surface: #f2ece2; --ink: #24211d; --ink-muted: #59544c;
+  --border: #ece8e1; --greige: #d7d2c7; --group: #f4f1eb; --subgroup: #faf8f5;
+  /* summary bottom lines: Total a warm gray, the selection subtotal a warm amber; selected rows carry a faint amber too */
+  --total: #e6e1d7; --total-line: #c8c1b4; --pick: #f5e3bd; --pick-line: #d9bd7f;
+  --ink-faint: #777168; /* descriptions, Claude's notes, excluded / ended rows: quieter than muted, still 4.5:1 on cards */
   --dot-s: 62%; --dot-l: 46%; /* account dots: hue from the account's kind, spread across the kind's range */
   --owner-shared: #8a8f99;
-  --band: #1b2026; --band-ink: #fbfaf7;
-  --red: #d04724; --green: #3e8343; --yellow: #edcc73; --on-yellow: #1b2026;
+  --band: #2a2723; --band-ink: #fbfaf7;
+  --red: #b93a1a; --green: #3e8343; --yellow: #edcc73; --on-yellow: #24211d;
   --selected-row: color-mix(in srgb, var(--yellow) 24%, var(--card));
   --attention-ink: #87521b; --attention-bg: #f8e8de; --unsure-bg: #fcf7eb;
-  --accent: #1b2026; --focus: #94712b;
+  --accent: #24211d; --focus: #94712b;
   /* Inter and Lora show where they're installed or the page loads them; the local app makes no outside requests */
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --serif: "Lora", Georgia, serif;
@@ -22,11 +22,11 @@
 :root[data-theme="dark"] {
   --canvas: #1c1c1b; --card: #252524; --surface: #2e2e2c; --ink: #e9e6dd; --ink-muted: #a4a29c;
   --border: #393935; --greige: #403f3b; --group: #34332f; --subgroup: #2c2b29;
-  --total: #45474c; --total-line: #5c5f65; --pick: #4a3f26; --pick-line: #7a6434;
-  --ink-faint: #5d6066;
+  --total: #423f39; --total-line: #625d54; --pick: #4a3f26; --pick-line: #7a6434;
+  --ink-faint: #918c83;
   --dot-s: 60%; --dot-l: 64%;
   --owner-shared: #9fa1a5;
-  --band: #111317; --band-ink: #e9e6dd;
+  --band: #131211; --band-ink: #e9e6dd;
   --red: #e8836e; --green: #79c088; --yellow: #edcc73;
   --selected-row: color-mix(in srgb, var(--yellow) 17%, var(--card));
   --attention-ink: #efb773; --attention-bg: #3d302b; --unsure-bg: #37332b;
@@ -55,12 +55,10 @@ a { color: inherit; }
 body.chrome-hidden .chrome { transform: translateY(-100%); }
 #toolbar { border-bottom: 1px solid var(--border); }
 .topbar { --topbar-highlight: var(--yellow); z-index: 3; /* sticky rows each form a stacking context: top bar above toolbar above chips, so menus never get covered */ height: var(--topbar); display: flex; align-items: center; gap: 20px; padding: 0 20px; background: var(--band); color: var(--band-ink); }
-:root[data-theme="light"] .topbar { --band: var(--surface); --band-ink: var(--ink); --topbar-highlight: var(--focus); }
 .topbar h1 { font-size: 17px; letter-spacing: .01em; }
 #summary-home { display: flex; align-items: center; gap: 7px; text-decoration: none; border-radius: var(--r); }
 #summary-home:hover { text-decoration: underline; text-underline-offset: 3px; }
-.header-mark { flex: none; color: var(--accent); }
-:root[data-theme="dark"] .header-mark { color: #fac84b; }
+.header-mark { flex: none; color: #fac84b; }
 .topbar .btn.book { height: 26px; padding: 0 10px; font-size: 12px; letter-spacing: .02em; background: color-mix(in srgb, var(--band-ink) 8%, transparent); border-color: transparent; color: var(--band-ink); }
 .topbar .btn.book:hover { background: color-mix(in srgb, var(--band-ink) 16%, transparent); }
 .topbar .btn.book .caret { font-size: 10px; opacity: .6; margin-left: 6px; }
@@ -241,7 +239,7 @@ input[type=search]::placeholder { color: var(--ink-muted); }
 table { border-collapse: separate; border-spacing: 0; width: 100%; background: var(--card); font-variant-numeric: tabular-nums; }
 thead th { position: sticky; top: var(--chrome-h, 96px); transition: top .22s ease; z-index: 20; background: var(--band); color: var(--band-ink); text-align: left; font-weight: 500; font-size: 12px;
   padding: 7px 10px; white-space: nowrap; cursor: pointer; user-select: none; }
-thead th:hover { background: #2a2f36; }
+thead th:hover { background: color-mix(in srgb, var(--band-ink) 8%, var(--band)); }
 thead th.chk { width: 34px; cursor: default; }
 body.chrome-hidden thead th { top: 0; }
 thead th .dir { opacity: .7; margin-left: 4px; font-size: 10px; }
