@@ -99,7 +99,7 @@ async function load() {
     hosted ? await hosted.book(S.book) : await localBook(S.book);
   if (!hosted) sessionStorage.setItem('book', S.book);
   S.txns = t.rows; S.overlay = o; S.config = c;
-  if (hosted) savedOverlay = structuredClone(o);
+  savedOverlay = structuredClone(o);
   const book = S.books.find(b => b.id === S.book), label = book.short || book.name || S.book;
   hosted?.onBook(S.book, label, S.books);
   $('#book').innerHTML = `${esc(label)}<span class="caret">▾</span>`;
@@ -266,16 +266,9 @@ function saveOverlay() {
   $('#retry-save').hidden = true;
   saving = (async () => {
     try {
-      if (hosted) {
-        const edits = diffOverlay(savedOverlay, snapshot, Object.keys(snapshot));
-        if (Object.keys(edits).length) await hosted.save(S.book, edits);
-        Object.assign(savedOverlay, snapshot);
-      } else {
-        const r = await fetch(`/api/${S.book}/overlay`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(S.overlay)
-        });
-        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.statusText);
-      }
+      const edits = diffOverlay(savedOverlay, snapshot, Object.keys(snapshot));
+      if (Object.keys(edits).length) await (hosted ? hosted.save(S.book, edits) : saveLocal(edits));
+      Object.assign(savedOverlay, snapshot);
       setStatus(dirtyRows.size ? 'Unsaved' : 'Saved');
       setTimeout(() => { if ($('#status').textContent === 'Saved') setStatus(''); }, 2000);
       return true;
@@ -291,6 +284,14 @@ function saveOverlay() {
     return ok;
   });
   return saving;
+}
+async function saveLocal(edits) {
+  const r = await fetch(`/api/${S.book}/overlay`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(edits)
+  });
+  if (r.ok) return;
+  const message = (await r.json().catch(() => ({}))).error || r.statusText;
+  throw new Error(message, { cause: { code: r.status === 409 ? '40001' : '' } });
 }
 function setStatus(t, err) { const el = $('#status'); el.textContent = t; el.classList.toggle('err', !!err); }
 
@@ -1932,7 +1933,7 @@ function transactionDetail(r) {
           <div class="detail-note-actions"><button type="button" class="btn" data-save-note>Save</button><button type="button" class="btn quiet" data-cancel-note>Cancel</button></div>`}</dd>
     </dl>
     ${fieldList([['Date',r.date],['Account',r.account],['Counterparty',r.cpKey.startsWith('id:') ? r.merchant : 'Unresolved'],
-      ['Matched by', match],['Feed merchant (Monarch)',r.feedMerchant || 'Not provided'],['Original statement',r.description || 'Not provided']])}
+      ['Matched by', match],['Feed merchant',r.feedMerchant || 'Not provided'],['Original statement',r.description || 'Not provided']])}
     ${S.view === 'queue' ? '<button type="button" class="btn" data-jump-txn>View in Transactions</button>' : ''}`;
 }
 function clearDetailRows() {

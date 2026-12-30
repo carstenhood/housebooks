@@ -1,4 +1,12 @@
-"""HouseBooks. Run with --help for commands."""
+"""Set up, update and open HouseBooks.
+
+new and update take a full Monarch CSV, or a JSON list of posted transactions from any source:
+  [{"id": "1001", "date": "2026-01-10", "amount": -24.5, "account": "Everyday", "merchant": "Sunbeam Market",
+    "category": "Groceries", "description": "SUNBEAM MARKET", "notes": ""}]
+Only date, amount, account and merchant are required. Spending is negative, though some card exports show it
+as positive. A file can cover any accounts and dates. Importing adds what's new, and never removes saved
+transactions or changes edits to them.
+"""
 
 import argparse
 import csv
@@ -55,7 +63,7 @@ def starter(name, start):
     return {
         "book": {"name": name, "short": name},
         "dataStart": start,
-        "feed": {"kind": "monarch-csv"},
+        "feed": {"kind": "file"},
         "tree": tree,
         "categories": categories,
         "presets": seed["presets"],
@@ -77,7 +85,7 @@ def load_feed(path):
             required = {"Date", "Merchant", "Account", "Amount", "Category", "Original Statement"}
             if not required.issubset(reader.fieldnames or []):
                 raise ValueError(
-                    "Use the full Monarch transaction CSV. Missing "
+                    "Use a full Monarch CSV, or convert other sources to JSON (see --help). Missing "
                     + ", ".join(sorted(required.difference(reader.fieldnames or [])))
                 )
             rows = []
@@ -101,19 +109,14 @@ def load_feed(path):
                         "reviewed": r.get("Reviewed", "").lower() == "reviewed",
                     }
                 )
-        start, end = "0001-01-01", "9999-12-31"
     else:
         source = read(path)
-        start, end = source["start"], source["end"]
-        rows = [r for r in source["rows"] if not r.get("pending")]
-    start, end = dt.date.fromisoformat(start).isoformat(), dt.date.fromisoformat(end).isoformat()
+        rows = [r for r in (source["rows"] if isinstance(source, dict) else source) if not r.get("pending")]
     if not rows:
         raise ValueError("No posted transactions found.")
     ids = set()
     for r in rows:
         r["date"] = dt.date.fromisoformat(r["date"]).isoformat()
-        if not start <= r["date"] <= end:
-            raise ValueError("Transaction outside snapshot range.")
         amount = Decimal(str(r["amount"]).strip().replace(",", "").replace("$", ""))
         if not amount.is_finite() or amount != amount.quantize(Decimal("0.01")):
             raise ValueError("Expected a signed amount in dollars and cents.")
@@ -133,16 +136,17 @@ def load_feed(path):
             if not r["id"] or r["id"] in ids:
                 raise ValueError("Missing or duplicate transaction ID.")
             ids.add(r["id"])
-    return {"start": start, "end": end, "rows": rows}
+    dates = [r["date"] for r in rows]
+    return {"start": min(dates), "end": max(dates), "rows": rows}
 
 
 def update_config(config, rows):
     accounts = {a["name"]: a for a in config["accounts"]}
     for row in sorted(rows, key=lambda t: t["date"]):
-        owner = row["owner"] or "Shared"
+        name = row["account"]
+        owner = row["owner"] or accounts.get(name, {}).get("owner") or config["owners"][0]
         if owner not in config["owners"]:
             config["owners"].append(owner)
-        name = row["account"]
         account = accounts.setdefault(name, {"name": name, "owner": owner, "start": row["date"]})
         account["start"] = min(account["start"], row["date"])
         for tag in row.get("tags", []):
@@ -160,7 +164,8 @@ def ingest(home, book, feed, new, demo=False):
     if not new and not (dest / "config.json").is_file():
         raise ValueError("Create the book first with new.")
     home.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with books.write_lock(str(home)), tempfile.TemporaryDirectory(dir=home, prefix=".import-") as tmp:
+    lock = books.write_lock(home if new else dest)
+    with lock, tempfile.TemporaryDirectory(dir=home, prefix=".import-") as tmp:
         stage = Path(tmp) / book
         stage.mkdir()
         rows = feed["rows"]
@@ -174,26 +179,19 @@ def ingest(home, book, feed, new, demo=False):
         else:
             for name in ["config", "overlay", "transactions", "counterparties"]:
                 shutil.copyfile(dest / (name + ".json"), stage / (name + ".json"))
+            for name in ["checks", "inputs"]:
+                (dest / name).mkdir(exist_ok=True)
+                (stage / name).symlink_to(dest / name)
             config = read(stage / "config.json")
-            known = {a["name"] for a in config["accounts"]}
-            if not known.intersection(r["account"] for r in rows):
-                raise ValueError("No accounts match this book. Check the selected household.")
             config["dataStart"] = min(config["dataStart"], first)
         update_config(config, rows)
         write(stage / "config.json", config)
-        path = Path(tmp) / "monarch.json"
+        path = Path(tmp) / "feed.json"
         write(path, feed)
         run(stage, "import.py", "--batch-out", stage / "batch.json", path)
-        result = read(stage / "transactions.json")["rows"]
-        if any(t.get("missing") for t in result):
-            raise ValueError(
-                "Existing rows disappeared. Check the household and date range. No changes saved."
-            )
-        if not new:
-            previous = read(dest / "overlay.json")
-            updated = read(stage / "overlay.json")
-            if any(updated.get(k) != v for k, v in previous.items()):
-                raise ValueError("The import would alter existing edits. No changes saved.")
+        saved = read(stage / "transactions.json")
+        unmatched = [t for t in saved["rows"] if t.pop("missing", None)]
+        write(stage / "transactions.json", saved)
         if demo:
             from demo import decorate
 
@@ -216,6 +214,15 @@ def ingest(home, book, feed, new, demo=False):
                 raise
             print("Previous files:", backup)
         print("Book:", dest)
+        if not demo:
+            print(f"Review what's new: python3 scripts/pull.py --book {book} review --batch {dest / 'batch.json'}")
+        accounts = {r["account"] for r in rows}
+        unmatched = [t for t in unmatched if t["account"] in accounts]
+        if unmatched:
+            print(f"Kept {len(unmatched)} saved transactions from these accounts and dates that aren't in this file.")
+            print("Check for duplicates if the source or its wording changed:")
+            for t in unmatched[:20]:
+                print(" ", t["id"], t["date"], t["account"], t["merchant"], t["amount"])
 
 
 def serve(home, port):
@@ -223,20 +230,20 @@ def serve(home, port):
         raise ValueError(
             "No books yet. Try 'python3 housebooks.py demo' or 'python3 housebooks.py new FILE.csv'."
         )
-    print(f"Open http://127.0.0.1:{port}  (Ctrl+C stops the server)", flush=True)
+    books.DATA_ROOT = str(home)
+    import server
+
     try:
-        subprocess.run(
-            [sys.executable, str(ROOT / "server.py"), str(port)],
-            env=dict(os.environ, HOUSEBOOKS_HOME=str(home)),
-            check=True,
-        )
+        server.serve(port)
     except KeyboardInterrupt:
         pass
 
 
 def main():
     os.umask(0o077)
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     actions = parser.add_subparsers(dest="action")
     for verb in ("demo", "serve", "new", "update"):
         p = actions.add_parser(verb)

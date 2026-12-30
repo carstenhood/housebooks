@@ -20,7 +20,7 @@ All commands take --book <name> before the subcommand.
       Write categories and notes to overlay.json. One line per row:
         <feed id or t_ id>|category|note        (note optional; empty keeps the current note)
       A note is marked as Claude's (noteBy: claude) unless --by user: use that when the
-      household supplied the fact. Use --attention to add the Review tag, --unsure or --good for confidence, and --ask PERSON
+      household supplied the fact. Use --attention to add the Review tag, --unsure or --good to set or clear Unsure, and --ask PERSON
       to open a consultation on these rows. For review-only edits, pass one ID per line.
 """
 import argparse, collections, datetime, json, os, re, sys, tempfile

@@ -1,4 +1,10 @@
-"""Book-local identities and exact matching rules shared by import, review and lint."""
+"""Book-local identities and exact matching rules shared by import, review and lint.
+
+counterparties.json is a list. Matching ignores case, and only id, name and aliases are needed:
+  {"id": "cp_<uuid>", "name": "Sunbeam Market", "aliases": ["SUNBEAM MKT #14"], "category": "Groceries", "note": "",
+   "statements": ["exact statement text"], "statementPrefixes": ["SUNBEAM MKT"],
+   "statementCategories": {"exact statement text in lowercase": "Gifts"}}
+"""
 import hashlib
 import json
 import os

@@ -8,7 +8,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 os.umask(0o077)
-DATA_ROOT = str(Path(os.environ.get("HOUSEBOOKS_HOME", "~/.housebooks/books")).expanduser().resolve())
+DATA_ROOT = str(Path(os.environ.get("HOUSEBOOKS_HOME") or Path(__file__).resolve().parents[1] / "books").expanduser().resolve())
 
 
 def books():
@@ -33,12 +33,10 @@ def add_arg(parser):
 
 @contextmanager
 def write_lock(folder):
+    """Wait for any other save or import to finish."""
     fd = os.open(folder, os.O_RDONLY)
     try:
-        try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            sys.exit("Book in use. Stop the local server or finish other edits before importing.")
+        fcntl.flock(fd, fcntl.LOCK_EX)
         yield
     finally:
         os.close(fd)

@@ -1,24 +1,30 @@
 """Local HouseBooks HTTP server."""
 import http.server, json, os, re, shutil, sys, threading, urllib.parse
+from datetime import datetime, timezone
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "scripts"))
 from pathlib import Path
 import books, limits, tag_edits
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.join(ROOT, "app")
-PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
-WRITABLE = {"overlay": "overlay.json", "config": "config.json"}
 BOOK_RE = re.compile(r"^[a-z0-9_-]+$")
 WRITE_LOCK = threading.Lock()
 
-def merge_overlay(disk, incoming):
-    """Each client posts its whole overlay. A tab opened before another tab's edit still holds the old row,
-    so replacing the file would undo that edit. Keep, per row, whichever copy was edited last."""
-    out = dict(disk)
-    for rid, row in incoming.items():
-        cur = disk.get(rid)
-        if cur is None or (row.get("updatedAt") or "") >= (cur.get("updatedAt") or ""):
-            out[rid] = row
+class Conflict(Exception):
+    pass
+
+
+def apply_edits(overlay, edits):
+    """Each edit includes the values it started from, so a stale tab can't undo a change made elsewhere."""
+    now = datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    out = dict(overlay)
+    for rid, edit in edits.items():
+        row = dict(out.get(rid, {}))
+        for field, value in edit["patch"].items():
+            if row.get(field) not in (edit["base"][field], value):
+                raise Conflict
+            row[field] = value
+        out[rid] = {**{k: v for k, v in row.items() if v is not None}, "updatedAt": now}
     return out
 
 def book_list(labels=None):
@@ -94,7 +100,7 @@ class H(http.server.SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_POST(self):
-        m = re.match(r"^/api/([^/]+)/(overlay|config|tag-attention|edit-tag)$", urllib.parse.urlparse(self.path).path)
+        m = re.match(r"^/api/([^/]+)/(overlay|tag-attention|edit-tag)$", urllib.parse.urlparse(self.path).path)
         if not m or not BOOK_RE.match(m.group(1)) or m.group(1) not in books.books():
             return self.send_error(404)
         n = int(self.headers.get("Content-Length", 0))
@@ -112,10 +118,10 @@ class H(http.server.SimpleHTTPRequestHandler):
                     return self.send_json({"error": str(error)}, 400)
             return self.send_json({"ok": True})
         tag_rule = m.group(2) == "tag-attention"
-        kind = "config" if tag_rule else m.group(2)
-        dest = os.path.join(books.DATA_ROOT, m.group(1), WRITABLE[kind])
+        kind = "config" if tag_rule else "overlay"
+        dest = os.path.join(books.DATA_ROOT, m.group(1), kind + ".json")
         with WRITE_LOCK, books.write_lock(os.path.dirname(dest)):
-            disk = json.load(open(dest)) if os.path.exists(dest) else None
+            disk = json.loads(Path(dest).read_text())
             if tag_rule:
                 if not isinstance(obj, dict) or not isinstance(obj.get("tag"), str) or type(obj.get("enabled")) is not bool:
                     return self.send_error(400, "Invalid tag setting")
@@ -129,15 +135,17 @@ class H(http.server.SimpleHTTPRequestHandler):
                 if obj["enabled"]:
                     rules.append(tag)
                 obj = {**disk, "tags": list(dict.fromkeys([*names, tag])), "followUpTags": rules}
+            else:
+                try:
+                    obj = apply_edits(disk, obj)
+                except Conflict:
+                    return self.send_json({"error": "This was changed somewhere else. Reload the page and try again."}, 409)
+                except (AttributeError, KeyError, TypeError):
+                    return self.send_json({"error": "Reload the page and try again."}, 400)
             bad = limits.new_violations(kind, disk, obj)
             if bad:
                 return self.send_json({"ok": False, "error": "; ".join(bad)}, 400)
-            if disk is not None:
-                if m.group(2) == "overlay":
-                    obj = merge_overlay(disk, obj)
-                    if any("needsAttention" in row for row in obj.values()):
-                        return self.send_json({"error": "Reload to use the Review tag for attention."}, 409)
-                shutil.copy2(dest, dest + ".bak")
+            shutil.copy2(dest, dest + ".bak")
             tmp = dest + ".tmp"
             with open(tmp, "w") as f:
                 json.dump(obj, f, indent=1, ensure_ascii=False)
@@ -147,19 +155,12 @@ class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
-def serve(labels=None):
+def serve(port, labels=None):
     for directory in books.books().values():
         with books.write_lock(directory):
             tag_edits.finish_pending(Path(directory))
             tag_edits.migrate_review_tag(Path(directory))
-    print(f"Serving HouseBooks on http://127.0.0.1:{PORT}")
-    with http.server.ThreadingHTTPServer(("127.0.0.1", PORT), H) as server:
+    with http.server.ThreadingHTTPServer(("127.0.0.1", port), H) as server:
+        print(f"Open http://127.0.0.1:{port}  (Ctrl+C stops the server)", flush=True)
         server.labels = labels
         server.serve_forever()
-
-if __name__ == "__main__":
-    with books.write_lock(books.DATA_ROOT):
-        try:
-            serve()
-        except KeyboardInterrupt:
-            pass

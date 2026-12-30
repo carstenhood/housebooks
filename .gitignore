@@ -29,6 +29,7 @@ NOTES.md
 *.webp
 *.gif
 *.heic
+!/screenshot.png
 *.zip
 *.bak
 *.tmp

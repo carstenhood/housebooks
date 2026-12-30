@@ -1,48 +1,27 @@
 # HouseBooks
 
-Explore your spending, review transactions and organize a Monarch export on your computer. Run the commands below in this folder with Python 3.9+ on macOS, Linux or WSL. No installer, account or API key is needed for CSV imports.
+A spending dashboard that runs on your own computer. See where your money goes by category and month, look up any transaction, and let your AI do the bookkeeping.
 
-## Try the fictional household
+![The demo's spending summary by category and month](screenshot.png)
+
+## Set it up
+
+You need an AI agent that can work on your computer, such as Claude Code or Codex. Paste this in:
+
+> Help me set up HouseBooks: https://github.com/carstenhood/housebooks
+
+It will follow [the setup guide](SETUP.md) to help you bring in your transactions and build categories that fit your life. After that, open the same folder whenever you want and just talk to it. Ask questions, bring in new transactions, tell it what to change or have it get the latest version.
+
+## Try the demo
+
+Run this in the HouseBooks folder and open [the dashboard](http://127.0.0.1:8765). The household is fictional.
 
 ```sh
 python3 housebooks.py demo
 ```
 
-Open [HouseBooks](http://127.0.0.1:8765). Expand a year in Summary, click a number to see the purchases, then open Queue. Look for Parcel Mall in Transactions to see a split. Press Control-C to stop. The demo starts fresh each time.
-
-## Start your own book
-
-In Monarch, export **all transactions** as a CSV. Keep it outside the software folder. Open this folder in Codex or Claude Code and say something like:
-
-> Set up HouseBooks from my Monarch CSV. Show me which categories fit, suggest changes for my household, and ask before changing my classifications.
-
-Or run these two commands yourself, replacing the example path:
-
-```sh
-python3 housebooks.py new "$HOME/Downloads/transactions.csv"
-python3 housebooks.py serve
-```
-
-Open the same link. Choose **View options** to include a partial month. If the port is taken, use `serve --port 8770` and open that port instead. Leave the terminal running while you work.
-
-**Default** shows income less spending, excluding transfers and capital movements. **Regular living** isolates routine expenses. **Bank reconciliation** includes every movement. Check transfers against their other side and filter Transactions by **Unsure** for unfamiliar labels. Queue is for explicit follow-ups.
-
-## Refresh or customize
-
-Wait for any edits to save, close the tab and stop the server. Import a fresh **full** export with `python3 housebooks.py update "/path/to/export.csv"`, then run `serve` again. The importer stages changes and stops if previous rows disappear. Investigate missing rows before proceeding. You can use `--book another-name` with new or update for a separate household.
-
-Your book lives in `~/.housebooks/books/home/`. The first import copies the starter structure into `config.json`. Customize that copy and its `categoryAliases`, then keep household rules in `NOTES.md`. Updates preserve those choices. Original labels stay visible in the transaction details. Your edits are stored separately in `overlay.json`.
-
-To update the software, stop the server, get the latest code and run **serve** again. Share the GitHub link or a clean release ZIP.
-
 ## Privacy
 
-HouseBooks stores books and backups as **unencrypted files**. Keep them outside the code folder. Back up your private folder securely. Refreshes save previous versions under `~/.housebooks/books/.backups/` until you remove them.
+Your books are unencrypted files in the `books` folder, so back it up and don't delete it. They stay out of Git, and the dashboard runs offline. Your AI provider sees whatever your agent reads. GitHub issues are public, so use the demo for examples and screenshots.
 
-The dashboard runs offline. The local server has no login and serves every book in the storage folder. Stop it when you're done, especially on a shared computer. If you use an AI service, choose what financial information it can access.
-
-GitHub issues are public. Use the fictional demo for examples, screenshots and logs. Keep real transactions, exports and chat transcripts private.
-
-## License
-
-[MIT](LICENSE)
+[MIT license](LICENSE)

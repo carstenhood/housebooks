@@ -6,6 +6,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -68,8 +70,9 @@ class LocalTest(unittest.TestCase):
         self.assertEqual(self.get("batch")["ids"], [])
         self.assertEqual(self.get("overlay"), after)
         self.csv.write_text(HEADER + EXTRA)
-        self.call("housebooks.py", "update", self.csv, ok=False)
+        self.assertNotIn("Kept", self.call("housebooks.py", "update", self.csv))
         self.assertEqual(self.get("overlay"), after)
+        self.assertEqual(len(self.get("transactions")["rows"]), 2)
         self.call("scripts/lint.py", "--book", "home")
 
     def test_snapshot(self):
@@ -97,6 +100,67 @@ class LocalTest(unittest.TestCase):
         self.call("housebooks.py", "update", p, ok=False)
         self.assertEqual(len(self.get("transactions")["rows"]), 1)
 
+    def test_partial_files(self):
+        """A file can cover one account, overlap earlier dates or introduce an account. Nothing saved is lost."""
+        p = self.root / "feed.json"
+
+        def send(action, *rows):
+            keys = ("date", "account", "merchant", "description", "amount")
+            p.write_text(json.dumps([dict(zip(keys, row)) for row in rows]))
+            return self.call("housebooks.py", action, p)
+
+        bank = ("2026-01-05", "Checking", "Grocer", "GROCER", -20)
+        cafe = ("2026-01-06", "Card", "Cafe", "CAFE", -8)
+        send("new", bank, cafe)
+        before = self.get("overlay")
+        self.assertNotIn("Kept", send("update", ("2026-01-01", "Card", "Shop", "SHOP", -4), cafe))
+        send("update", ("2026-02-01", "New card", "Shop", "SHOP", -5))
+        self.assertEqual(len(self.get("transactions")["rows"]), 4)
+        output = send("update", ("2026-01-05", "Checking", "Grocer", "GROCER #22", -20))
+        self.assertIn("Kept 1 saved", output)
+        rows = self.get("transactions")["rows"]
+        self.assertEqual(len(rows), 5)
+        self.assertFalse(any("missing" in row for row in rows))
+        self.assertEqual({k: self.get("overlay")[k] for k in before}, before)
+
+    def test_open_dashboard(self):
+        """An open tab must not undo other edits, and imports can run while the dashboard is open."""
+        self.csv.write_text(HEADER + SALE)
+        self.call("housebooks.py", "new", self.csv)
+        code = ("import http.server, server; s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), server.H);"
+                "s.labels = None; print(s.server_port, flush=True); s.serve_forever()")
+        process = subprocess.Popen([sys.executable, "-c", code], cwd=ROOT, stdout=subprocess.PIPE, text=True,
+                                   env=dict(os.environ, HOUSEBOOKS_HOME=str(self.home)))
+        self.addCleanup(process.stdout.close)
+        self.addCleanup(process.wait)
+        self.addCleanup(process.kill)
+        origin = "http://127.0.0.1:" + process.stdout.readline().strip()
+
+        def save(field, base, value):
+            body = json.dumps({row: {"base": {field: base}, "patch": {field: value}}}).encode()
+            request = urllib.request.Request(origin + "/api/home/overlay", body,
+                                             {"Origin": origin, "Content-Type": "application/json"})
+            try:
+                with urllib.request.urlopen(request) as response:
+                    return response.status
+            except urllib.error.HTTPError as error:
+                error.close()
+                return error.code
+
+        overlay = self.get("overlay")
+        row = next(iter(overlay))
+        overlay[row]["category"] = "Gifts"
+        (self.book / "overlay.json").write_text(json.dumps(overlay))
+        self.assertEqual(save("notes", "Food", "From the tab"), 200)
+        self.assertEqual(save("category", "Groceries", "Unknown"), 409)
+        self.csv.write_text(HEADER + SALE + EXTRA)
+        self.call("housebooks.py", "update", self.csv)
+        self.assertEqual(save("notes", "From the tab", None), 200)
+        after = self.get("overlay")
+        self.assertEqual(len(after), 2)
+        self.assertEqual(after[row]["category"], "Gifts")
+        self.assertNotIn("notes", after[row])
+
     def test_category_descriptions_are_optional(self):
         self.csv.write_text(HEADER + SALE)
         self.call("housebooks.py", "new", self.csv)
@@ -109,6 +173,26 @@ class LocalTest(unittest.TestCase):
         cfg["categories"][0]["description"] = "x" * 241
         (self.book / "config.json").write_text(json.dumps(cfg))
         self.assertIn("cap 240", self.call("scripts/lint.py", "--book", "home", ok=False))
+
+    def test_check_images(self):
+        def feed(*numbers):
+            rows = [f"2026-03-{n - 1000},Check {n},,Checking,CHECK {n},-50,,,\n" for n in numbers]
+            self.csv.write_text(HEADER + "".join(rows))
+
+        feed(1010)
+        self.call("housebooks.py", "new", self.csv)
+        images = self.book / "inputs" / "checks"
+        images.mkdir(parents=True)
+        for n in (1010, 1011):
+            (images / f"check {n}.png").write_text(str(n))
+        feed(1010, 1011)
+        for _ in range(2):
+            self.call("housebooks.py", "update", self.csv)
+            linked = {row["checkImage"] for row in self.get("overlay").values()}
+            self.assertEqual(linked, {"checks/check 1010.png", "checks/check 1011.png"})
+            self.assertEqual((self.book / "checks" / "check 1011.png").read_text(), "1011")
+            self.assertTrue((images / "check 1011.png").is_file())
+            self.assertFalse((self.book / "inputs").is_symlink())
 
     def test_book_order(self):
         for name, order in (("first", 2), ("second", None)):

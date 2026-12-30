@@ -212,7 +212,7 @@ def main():
         save(ARGS.batch_out, {"book": os.path.basename(DATA), "ids": new_ids})
     save(TXNS, {"importedAt": now, "sources": [os.path.basename(p) for p in paths], "rows": out})
     save(OVERLAY, overlay)
-    print(f"import [{os.path.basename(DATA)}]: {len(out)} rows ({n_new} new, {n_upd} updated, {len(missing)} missing from feed), "
+    print(f"import [{os.path.basename(DATA)}]: {len(out)} rows ({n_new} new, {n_upd} updated, {len(missing)} kept that aren't in this feed), "
           f"{n_checks} check images linked, {len(imgs)} images available"
           + (f", {n_cut} rows before {cutoff} dropped, {n_pruned} overlay entries pruned" if cutoff else ""))
 
